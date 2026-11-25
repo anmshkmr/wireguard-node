@@ -1,0 +1,17 @@
+apiVersion: v2
+name: wireguard-node
+description: Per-node WireGuard data plane — DaemonSet that watches peer Secrets and drives wg-quick / wg syncconf.
+type: application
+version: 0.4.0
+appVersion: "0.4.0"
+kubeVersion: ">=1.33.0-0"
+home: https://github.com/anmshkmr/wireguard-node
+sources:
+  - https://github.com/anmshkmr/wireguard-node
+maintainers:
+  - name: Animesh Kumar
+    url: https://github.com/anmshkmr
+keywords:
+  - wireguard
+  - vpn
+  - networking

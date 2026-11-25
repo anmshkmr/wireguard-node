@@ -1,0 +1,130 @@
+{{- /*
+  Peer Secret convention this DaemonSet watches:
+    name:        wg-peer-<device-uuid>
+    labels:      app=wireguard, kind=peer
+                 (wireguard-node.io/state=disabled revokes the peer)
+    annotations: wireguard-node.io/public-key
+                 wireguard-node.io/allowed-ips
+                 wireguard-node.io/name
+    data:        psk
+*/ -}}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: wireguard-node
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: wireguard
+    {{- include "wireguard-node.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: wireguard
+  template:
+    metadata:
+      labels:
+        app: wireguard
+        {{- include "wireguard-node.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: wireguard-node
+      {{- with .Values.nodeSelector }}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  {{- range $k, $v := . }}
+                  - key: {{ $k | quote }}
+                    operator: In
+                    values:
+                      - {{ $v | quote }}
+                  {{- end }}
+      {{- end }}
+      volumes:
+        - name: wg-conf
+          emptyDir: {}
+        - name: corefile
+          configMap:
+            name: coredns-config
+      initContainers:
+        - name: volume-check
+          image: {{ .Values.initImage | quote }}
+          command:
+            - sh
+            - -c
+            - "until [ -f {{ include "wireguard-node.corefilePath" . }} ]; do echo waiting; sleep 2; done;"
+          volumeMounts:
+            - name: corefile
+              mountPath: {{ include "wireguard-node.corefilePath" . }}
+              subPath: Corefile
+      containers:
+        - name: wireguard
+          image: {{ include "wireguard-node.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_ADMIN"]
+          ports:
+            # /metrics + /health + /ready on 9090. Not on any Service — PodMonitor scrapes
+            # pods directly via this port. /metrics merges app counters with
+            # kernel-level peer metrics from `wg show`. MUST equal the
+            # METRICS_PORT const in src/config.rs.
+            - name: metrics
+              containerPort: 9090
+          env:
+            - name: RUST_LOG
+              value: info
+            - name: EGRESS_INTERFACE
+              value: "eth+"
+            - name: WG_SUBNET
+              value: {{ .Values.subnet | quote }}
+            - name: WG_LISTEN_PORT
+              value: {{ .Values.listenPort | quote }}
+            - name: WG_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: wireguard-private-key
+                  key: WG_PRIVATE_KEY
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          volumeMounts:
+            - name: wg-conf
+              mountPath: /etc/wireguard
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            failureThreshold: 3
+          # /ready also fails while the Node's NetworkUnavailable condition is True.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 50m
+            limits:
+              memory: 128Mi
+              cpu: 200m
+        - name: coredns
+          image: {{ .Values.coredns.image | quote }}
+          args: ["-conf", {{ include "wireguard-node.corefilePath" . | quote }}]
+          volumeMounts:
+            - name: corefile
+              mountPath: {{ include "wireguard-node.corefilePath" . }}
+              subPath: Corefile
+          resources:
+            requests:
+              memory: 64Mi
+              cpu: 100m
+            limits:
+              memory: 256Mi
+              cpu: 250m

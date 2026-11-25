@@ -1,0 +1,15 @@
+{{- /*
+  Read-only Secret RBAC for the peer watcher. The DaemonSet watches Secrets
+  labeled app=wireguard,kind=peer and feeds the kernel via `wg syncconf`.
+*/ -}}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: wireguard-node
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "wireguard-node.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list", "watch"]

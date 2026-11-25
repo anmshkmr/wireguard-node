@@ -1,0 +1,37 @@
+{{- /*
+  Corefile for the CoreDNS sidecar in the DaemonSet. The Corefile body is
+  chart-pinned; only the upstream resolver list comes from
+  values.upstreamDnsServers (comma-separated). Re-rendered on every
+  install/upgrade.
+*/ -}}
+{{- $raw := .Values.upstreamDnsServers | default "" | trim -}}
+{{- if eq $raw "" -}}
+{{- fail "upstreamDnsServers must not be empty" -}}
+{{- end -}}
+{{- /* Split on commas, trim each entry, drop empties, rejoin with single spaces. */ -}}
+{{- $upstreams := list -}}
+{{- range splitList "," $raw -}}
+  {{- $t := trim . -}}
+  {{- if $t -}}
+    {{- $upstreams = append $upstreams $t -}}
+  {{- end -}}
+{{- end -}}
+{{- $upstreams = $upstreams | join " " -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "wireguard-node.labels" . | nindent 4 }}
+data:
+  Corefile: |
+    . {
+        loop
+        errors
+        health
+        forward . {{ $upstreams }} {
+            except cluster.local
+        }
+        forward cluster.local /etc/resolv.conf
+    }

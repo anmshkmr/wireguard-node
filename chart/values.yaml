@@ -1,0 +1,44 @@
+# Default values for the wireguard-node chart.
+
+image:
+  repository: ghcr.io/anmshkmr/wireguard-node
+  # Empty = the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Init container that waits for the Corefile mount.
+initImage: docker.io/library/busybox:1.37
+
+coredns:
+  image: docker.io/coredns/coredns:1.11.1
+
+service:
+  # Externally-exposed UDP port on the LoadBalancer Service. Change only to
+  # expose WireGuard on a non-standard port (e.g. 443 to traverse restrictive
+  # networks).
+  port: 51820
+  type: LoadBalancer
+
+# --- Scheduling ---
+# Node-selector labels for the DaemonSet. Empty = all nodes.
+nodeSelector: {}
+
+# --- WireGuard data plane ---
+# CIDR for the WG client subnet. Avoid conflicts with cluster pod CIDR and any
+# peered networks. Changing post-install requires reissuing all client configs.
+subnet: 10.200.0.0/22
+
+# UDP port the WireGuard daemon listens on inside the pod.
+listenPort: 51820
+
+# --- In-pod DNS (CoreDNS sidecar) ---
+# Comma-separated upstream resolvers VPN clients forward to. The rest of the
+# Corefile is chart-pinned.
+upstreamDnsServers: "1.1.1.1,1.0.0.1,8.8.8.8"
+
+# --- Cryptographic material ---
+# WireGuard server private key. Operator supplies via --set on first install
+# only; the K8s Secret has helm.sh/resource-policy: keep so subsequent
+# `helm upgrade` leaves it empty without clobbering:
+#   --set privateKey=$(wg genkey)
+privateKey: ""
