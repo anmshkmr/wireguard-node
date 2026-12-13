@@ -9,22 +9,19 @@ Nothing in progress. 0.4.0 is released to the owner's cluster and running;
 which version runs where is tracked in the owner's infrastructure repo, not
 here.
 
-## Next: first public release on GitHub (waiting on the owner)
+## Next: Dependabot (owner's choice: after the release)
 
-Done 2026-12-13: `anmshkmr/wireguard-node` created, `main` pushed, GitHub
-CI green, reviewed by the owner and made **public** after a final scan for
-sensitive details. Remote `github` uses HTTPS through `gh`'s login until the
-owner adds their SSH key on GitHub as an authentication key; then switch the
-remote to `git@github.com:anmshkmr/wireguard-node.git` and remove the
-repo-local credential helper.
+0.4.0 is released (2026-12-13): public repo, GitHub Release with the chart,
+image `ghcr.io/anmshkmr/wireguard-node:0.4.0` (amd64, arm64) and chart
+`oci://ghcr.io/anmshkmr/charts/wireguard-node` 0.4.0, both pullable
+anonymously. Private vulnerability reporting is on.
 
-1. Owner: turn on private vulnerability reporting (Settings → Security);
-   `SECURITY.md` points to it.
-2. With the owner's OK, push the tag `v0.4.0`. The release workflow
-   publishes the image and the chart to ghcr and creates the GitHub Release.
-3. Owner: make both ghcr packages (the image and the chart) public; new ones
-   start private.
-4. Triage Dependabot's first pull requests (the actions group fails CI).
+1. Triage Dependabot's pull requests: fix the GitHub Actions group (fails
+   CI), then merge the passing updates one at a time, each with
+   `scripts/check`.
+2. When the owner adds their SSH key on GitHub as an authentication key,
+   switch remote `github` to `git@github.com:anmshkmr/wireguard-node.git`
+   and remove the repo-local `gh` credential helper.
 
 ## Waiting
 
