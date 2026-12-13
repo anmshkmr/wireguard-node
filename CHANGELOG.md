@@ -5,6 +5,7 @@ version is below 1.0, a minor release may include breaking changes, and they are
 
 ## [Unreleased]
 
+- `axum` 0.8, `axum-prometheus` 0.11 and `metrics` 0.25 (updated together); `ipnetwork` 0.21, `base64` 0.23.
 - Fixed: the binary's own `wg_node_*` metrics had no `# HELP` text on `/metrics`.
 
 ## [0.4.0] - 2026-12-13
