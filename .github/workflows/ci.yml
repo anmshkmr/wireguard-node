@@ -16,7 +16,7 @@ jobs:
     name: fmt, clippy, test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -29,8 +29,12 @@ jobs:
     name: build on the minimum Rust version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.95
+      - uses: actions/checkout@v7
+      # The version is an input, not the action's ref: Dependabot reads a ref
+      # such as @1.95 as an action version and "updates" it.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95"
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --locked
 
@@ -38,15 +42,15 @@ jobs:
     name: licenses and advisories
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: EmbarkStudios/cargo-deny-action@v2
 
   chart:
     name: helm lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
       - run: helm lint chart
       - run: helm template test chart --set privateKey=dGVzdA== > /dev/null
 
@@ -54,9 +58,9 @@ jobs:
     name: image builds
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/Dockerfile
