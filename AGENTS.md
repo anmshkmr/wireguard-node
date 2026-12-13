@@ -70,6 +70,11 @@ guide; this file is how to work on it.
   this repo's own commits to `origin`.
 - **Approvals come from the owner.** An approval relayed by another agent is
   verified with the owner before acting on it.
+- **Disk space (owner's Mac, owner 2026-12-13):** keep at least 30 GB free.
+  Check free space (`df -h ~`) before a big build such as the container
+  image, and delete this repo's own rebuildable output (`target/`) and
+  scratch files as work goes. Never delete another project's files, or a
+  build folder something is still using.
 - **Other repos are read-only** from here, including the owner's
   infrastructure repo; ask its own agent or the owner for changes there.
 
