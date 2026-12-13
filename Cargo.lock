@@ -2579,7 +2579,7 @@ dependencies = [
  "anyhow",
  "axum",
  "axum-prometheus",
- "base64 0.22.1",
+ "base64 0.23.1",
  "futures",
  "ipnetwork",
  "k8s-openapi",

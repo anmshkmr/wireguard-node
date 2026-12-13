@@ -39,7 +39,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 # Crypto / encoding (config-hash, env-var validators)
 sha2 = "0.10"
-base64 = "0.22"
+base64 = "0.23"
 
 # Error handling
 anyhow = "1"
