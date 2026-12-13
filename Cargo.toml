@@ -49,4 +49,4 @@ futures = "0.3"
 
 # Observability
 axum-prometheus = "0.7"
-metrics = "0.23"
+metrics = "0.25"
