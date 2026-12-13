@@ -19,9 +19,6 @@ anonymously. Private vulnerability reporting is on.
 1. Triage Dependabot's pull requests: fix the GitHub Actions group (fails
    CI), then merge the passing updates one at a time, each with
    `scripts/check`.
-2. When the owner adds their SSH key on GitHub as an authentication key,
-   switch remote `github` to `git@github.com:anmshkmr/wireguard-node.git`
-   and remove the repo-local `gh` credential helper.
 
 ## Waiting
 
