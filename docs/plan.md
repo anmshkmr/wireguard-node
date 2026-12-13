@@ -11,14 +11,16 @@ here.
 
 ## Next: first public release on GitHub (waiting on the owner)
 
-1. Owner: create an empty `anmshkmr/wireguard-node` on GitHub.
-2. Add it as a remote named `github` and push `main`. CI
-   (`.github/workflows/ci.yml`) has never run on GitHub, so expect to fix
-   something.
+Done 2026-12-13: `anmshkmr/wireguard-node` created **private**, remote
+`github` (HTTPS through `gh`'s login: the owner's SSH key isn't an
+authentication key on GitHub yet), `main` pushed, GitHub CI green.
+
+1. Owner: review the private repo, then say to make it public.
+2. Make it public (`gh repo edit --visibility public`).
 3. Owner: turn on private vulnerability reporting (Settings → Security);
    `SECURITY.md` points to it.
-4. Once CI passes, push the tag `v0.4.0`. The release workflow publishes the
-   image and the chart to ghcr and creates the GitHub Release.
+4. With the owner's OK, push the tag `v0.4.0`. The release workflow
+   publishes the image and the chart to ghcr and creates the GitHub Release.
 5. Owner: make both ghcr packages (the image and the chart) public; new ones
    start private.
 
