@@ -31,7 +31,7 @@ kube = { version = "5.2", features = ["runtime", "client", "derive"] }
 k8s-openapi = { version = "0.29", features = ["v1_33"] }
 
 # Networking
-ipnetwork = "0.20"
+ipnetwork = "0.21"
 
 # Logging / tracing
 tracing = "0.1"
@@ -39,7 +39,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 # Crypto / encoding (config-hash, env-var validators)
 sha2 = "0.10"
-base64 = "0.22"
+base64 = "0.23"
 
 # Error handling
 anyhow = "1"
