@@ -16,11 +16,8 @@ ipnetwork, base64, GitHub Actions) and the fix for missing HELP text. The
 updated `release.yml` actions first run at the next release tag. Which
 build the owner's own cluster runs is tracked outside this repo.
 
-## Waiting
-
-- The handoff test (owner): a different agent, given only a clean clone,
-  says what is next, builds, runs `scripts/check` and makes a small change.
-  Whatever it gets wrong gets fixed here.
+No 0.4.1 for now (owner, 2026-12-13): release when the owner asks. The
+handoff test was skipped for this repo (owner, 2026-12-13).
 
 ## Later (optional)
 
