@@ -62,8 +62,12 @@ pub struct MetricsState {
 // ── Layer + state setup ────────────────────────────────────────────────────
 
 pub fn install_layer() -> (PrometheusMetricLayer<'static>, PrometheusHandle) {
+    // The recorder must exist before the descriptions are registered: with no
+    // recorder installed, `describe_*!` calls go nowhere and /metrics has no
+    // HELP lines.
+    let pair = PrometheusMetricLayer::pair();
     describe();
-    PrometheusMetricLayer::pair()
+    pair
 }
 
 fn describe() {
@@ -167,4 +171,34 @@ async fn render_metrics(State(state): State<MetricsState>) -> String {
         }
     }
     body
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The recorder axum-prometheus installs is for its own version of the
+    // `metrics` crate. If ours differs, our counters compile but go nowhere,
+    // and /metrics silently loses every wg_node_* series. The only test that
+    // installs the global recorder, so it can run once per process.
+    #[tokio::test]
+    async fn app_counters_reach_the_installed_recorder_with_help_text() {
+        let (_layer, handle) = install_layer();
+        record_watch_event("applied");
+        record_syncconf_attempt("success");
+
+        let out = handle.render();
+        assert!(
+            out.contains(r#"wg_node_watch_events_total{kind="applied"} 1"#),
+            "{out}"
+        );
+        assert!(
+            out.contains(r#"wg_node_syncconf_attempts_total{result="success"} 1"#),
+            "{out}"
+        );
+        assert!(
+            out.contains("# HELP wg_node_watch_events_total Peer Secret watch events"),
+            "{out}"
+        );
+    }
 }

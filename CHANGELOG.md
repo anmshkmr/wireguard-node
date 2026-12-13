@@ -5,6 +5,8 @@ version is below 1.0, a minor release may include breaking changes, and they are
 
 ## [Unreleased]
 
+- Fixed: the binary's own `wg_node_*` metrics had no `# HELP` text on `/metrics`.
+
 ## [0.4.0] - 2026-12-13
 
 First public release.
