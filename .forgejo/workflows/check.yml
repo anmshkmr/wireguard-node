@@ -1,0 +1,23 @@
+# scripts/check on every push to main, on the owner's self-hosted runner
+# (label `host`): the owner's Mac, no container. So it never runs for pull
+# requests and uses no secrets, and it runs only while the runner's daemon
+# does. With this directory present, Forgejo ignores .github/workflows
+# (whose release job publishes to ghcr).
+name: check
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: host
+    env:
+      CARGO_BUILD_JOBS: "2"
+      # helm and cargo-deny are installed on the runner: required, not skipped.
+      CHECK_STRICT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: PATH="$HOME/.cargo/bin:/opt/homebrew/bin:$PATH" scripts/check
+      - if: always()
+        run: rm -rf target

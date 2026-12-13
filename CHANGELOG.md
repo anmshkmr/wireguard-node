@@ -5,6 +5,9 @@ version is below 1.0, a minor release may include breaking changes, and they are
 
 ## [Unreleased]
 
+- Dependency updates for RustSec advisories in `serde_json` and for yanked crates (`kube` 5.3).
+- `scripts/check`: one command for the build, tests, lints, chart and `cargo deny`; also run in CI on Forgejo.
+
 ## [0.4.0] - 2026-11-25
 
 First public release.

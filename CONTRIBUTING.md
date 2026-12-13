@@ -7,9 +7,7 @@ agree on the approach.
 
 ```sh
 cargo fmt --all
-cargo clippy --all-targets -- -D warnings
-cargo test
-helm lint chart
+scripts/check    # build, tests, clippy, chart, cargo deny; must pass
 ```
 
 The unit tests run on any OS. Running the binary itself needs Linux, `NET_ADMIN` and a Kubernetes cluster (it

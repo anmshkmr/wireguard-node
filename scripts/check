@@ -1,0 +1,91 @@
+#!/bin/sh
+# The repo's one check: builds, tests and lints; non-zero on failure.
+#
+# Covers: required files, no key material, no private deployment details
+# (this repo is public), cargo fmt / clippy / test, the Helm chart (lint and
+# render), and cargo-deny (licences and advisories).
+#
+# Not covered: the container image build (docker/Dockerfile; CI builds it on
+# GitHub), running the binary (needs Linux, NET_ADMIN, a WireGuard kernel and
+# a Kubernetes cluster), and any live deployment.
+#
+# Private deployment details are listed outside the repo, one extended regex
+# per line, in $CHECK_PRIVATE_PATTERNS (default
+# ~/.config/wireguard-node/private-patterns), so the check never names them.
+# Every file and the whole history (messages included) are searched.
+#
+# helm, cargo-deny and the patterns file are skipped, saying so, when absent;
+# set CHECK_STRICT=1 (as Forgejo CI does) to fail instead.
+set -u
+cd "$(dirname "$0")/.." || exit 1
+fail=0
+strict=${CHECK_STRICT:-0}
+
+# none PATTERN MESSAGE: fail if a tracked or new file matches.
+none() {
+    git grep --untracked -nIiE -e "$1" -- . ':!scripts/check' ':!Cargo.lock'
+    case $? in
+    0) echo "FAIL: $2"; fail=1 ;;
+    1) ;;
+    *) echo "FAIL: could not search: $2"; fail=1 ;;
+    esac
+}
+
+# absent WHAT: skip (or fail when strict), saying so.
+absent() {
+    if [ "$strict" = 1 ]; then
+        echo "FAIL: $1"; fail=1
+    else
+        echo "SKIP: $1"
+    fi
+}
+
+# tool NAME: true if installed; else absent.
+tool() {
+    command -v "$1" >/dev/null 2>&1 && return 0
+    absent "$1 not installed"
+    return 1
+}
+
+# private FILE: fail if any pattern in FILE appears in a file or anywhere in
+# the history. Prints where, not which pattern.
+private() {
+    pats=$(grep -vE '^[[:space:]]*(#|$)' "$1" | paste -sd '|' -)
+    [ -n "$pats" ] || { echo "FAIL: no patterns in $1"; fail=1; return; }
+    if git grep --untracked -lIiE -e "$pats" -- . ':!Cargo.lock'; then
+        echo "FAIL: private deployment details in the files above"; fail=1
+    fi
+    hits=$(git log --all --format='%h' -i -E --grep="$pats" | tr '\n' ' ')
+    hits="$hits$(git log --all --format='%h' -i -E -G"$pats" | tr '\n' ' ')"
+    if [ -n "$hits" ]; then
+        echo "FAIL: private deployment details in commits: $hits"; fail=1
+    fi
+}
+
+for f in AGENTS.md CLAUDE.md CHANGELOG.md LICENSE docs/plan.md docs/decisions.md; do
+    [ -f "$f" ] || { echo "FAIL: missing $f"; fail=1; }
+done
+
+none 'BEGIN [A-Z ]*PRIVATE KEY|^ *(PrivateKey|PresharedKey) *= *[A-Za-z0-9+/]{42,43}=' 'key material'
+patterns=${CHECK_PRIVATE_PATTERNS:-$HOME/.config/wireguard-node/private-patterns}
+if [ -r "$patterns" ]; then
+    private "$patterns"
+else
+    absent "no private patterns file ($patterns)"
+fi
+
+cargo fmt --all --check || fail=1
+cargo clippy --locked --all-targets -- -D warnings || fail=1
+cargo test --locked || fail=1
+
+if tool helm; then
+    helm lint chart || fail=1
+    helm template check chart --set privateKey=dGVzdA== >/dev/null || fail=1
+fi
+
+if tool cargo-deny; then
+    cargo deny check || fail=1
+fi
+
+[ "$fail" = 0 ] && echo "check: ok"
+exit "$fail"
