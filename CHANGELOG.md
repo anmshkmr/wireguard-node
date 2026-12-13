@@ -5,6 +5,8 @@ version is below 1.0, a minor release may include breaking changes, and they are
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-13
+
 - `axum` 0.8, `axum-prometheus` 0.11 and `metrics` 0.25 (updated together); `ipnetwork` 0.21, `base64` 0.23.
 - Fixed: the binary's own `wg_node_*` metrics had no `# HELP` text on `/metrics`.
 
@@ -25,5 +27,6 @@ First public release.
 - `wg0` is recreated when only the process restarted, so peer changes made while it was down are applied.
 - The process exits promptly on SIGTERM.
 
-[Unreleased]: https://github.com/anmshkmr/wireguard-node/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/anmshkmr/wireguard-node/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/anmshkmr/wireguard-node/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/anmshkmr/wireguard-node/releases/tag/v0.4.0
