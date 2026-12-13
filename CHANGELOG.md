@@ -5,12 +5,12 @@ version is below 1.0, a minor release may include breaking changes, and they are
 
 ## [Unreleased]
 
-- Dependency updates for RustSec advisories in `serde_json` and for yanked crates (`kube` 5.3).
-- `scripts/check`: one command for the build, tests, lints, chart and `cargo deny`; also run in CI on Forgejo.
-
-## [0.4.0] - 2026-11-25
+## [0.4.0] - 2026-12-13
 
 First public release.
+
+- Built on `kube` 5 (Kubernetes 1.33 or later, Rust 1.95 or later) with every RustSec advisory resolved.
+- `scripts/check`: one command for the build, tests, lints, chart and `cargo deny`.
 
 - **Breaking:** peer Secret annotations and the disable label use the `wireguard-node.io/` prefix
   (`wireguard-node.io/public-key`, `wireguard-node.io/allowed-ips`, `wireguard-node.io/name`,
